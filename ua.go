@@ -667,25 +667,22 @@ func findVersion(s string) string {
 
 // findAndroidDevice in tokens
 func (p *properties) findAndroidDevice(startIndex int) string {
-	for i := startIndex; i < startIndex+1; i++ {
-		if len(p.list) > i+1 {
-			dev := p.list[i+1].Key
-			if len(dev) == 2 || (len(dev) == 5 && dev[2] == '-') {
-				// probably language tag (en-us etc..), ignore and continue loop
-				continue
-			}
-			switch dev {
-			case Chrome, Firefox, Safari, OperaMini, "Presto", Version, Mobile, MobileSafari, Mozilla, "AppleWebKit", WindowsNT, WindowsPhoneOS, Android, "Macintosh", Linux, CrOS:
-				// ignore these tokens, not device names
-			default:
-				if strings.Contains(strings.ToLower(dev), tablet) {
-					p.list[i+1].Key = Tablet // leave Tablet tag for later table detection
-				} else {
-					p.list = append(p.list[:i+1], p.list[i+2:]...)
-				}
-				return strings.TrimSpace(strings.TrimSuffix(dev, "Build"))
-			}
+	for i := startIndex + 1; i < len(p.list); i++ {
+		dev := p.list[i].Key
+		if len(dev) == 2 || (len(dev) == 5 && dev[2] == '-') {
+			// Skip a language tag before the device name.
+			continue
 		}
+		switch dev {
+		case Chrome, Firefox, Safari, OperaMini, "Presto", Version, Mobile, MobileSafari, Mozilla, "AppleWebKit", WindowsNT, WindowsPhoneOS, Android, "Macintosh", Linux, CrOS:
+			return ""
+		}
+		if strings.Contains(strings.ToLower(dev), tablet) {
+			p.list[i].Key = Tablet // leave Tablet tag for later tablet detection
+		} else {
+			p.list = append(p.list[:i], p.list[i+1:]...)
+		}
+		return strings.TrimSpace(strings.TrimSuffix(dev, "Build"))
 	}
 	return ""
 }
